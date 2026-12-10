@@ -252,11 +252,41 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 .msg.in .react-btn { inset-inline-start: -38px; }
 .react-btn .i { width: 16px; height: 16px; }
 @media (hover: hover) { .msg:hover .react-btn { opacity: 1; } }
-.reacts { position: absolute; bottom: -12px; display: flex; gap: 2px; padding: 1px 5px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow); font-size: 13px; line-height: 20px; cursor: pointer; }
-.msg.out .reacts { inset-inline-end: 10px; }
-.msg.in .reacts { inset-inline-start: 10px; }
-.msg.has-reacts { margin-bottom: 14px; }
-.reacts .count { font-size: 11px; color: var(--text-2); }
+/* Reaction badge, after the border-shape card: a round badge inset in the
+   bubble's top-left corner, the bubble cut around it by a circular notch that
+   flows into the two edges through small convex arcs.
+     badge d = 22, gap 3 -> notch R = 14, centre at R*sqrt(2) = 19.8 from both
+     edges; edge arcs f = 7, tangent to the edge and to the notch, so they
+     leave the edges at 19.8 + sqrt((R+f)^2 - (19.8-f)^2) = 36.45.
+   ::after paints that corner piece in the chat background (chat bg is a flat
+   colour) through an SVG mask of exactly that outline; it runs 2px past the
+   bubble's edges so no anti-aliased seam shows. Only the first emoji shows; a total above one rides on the badge. */
+.reacts {
+  position: absolute; left: 8.8px; top: 8.8px; z-index: 2; width: 22px; height: 22px;
+  display: grid; place-items: center; font-size: 18px; line-height: 1; cursor: pointer;
+}
+.reacts > span:not(.count):not(:first-child) { display: none; }
+.reacts img.emo { width: 22px; height: 22px; vertical-align: top; }
+.reacts .count {
+  position: absolute; left: -5px; bottom: -4px; min-width: 13px; height: 13px; padding: 0 3px; box-sizing: border-box;
+  border-radius: 99px; background: var(--surface-3); color: var(--text); box-shadow: 0 0 0 2px var(--bg);
+  font-size: 9px; font-weight: 700; line-height: 13px; text-align: center;
+}
+.msg.has-reacts::after {
+  content: ''; position: absolute; left: -2px; top: -2px; width: 39px; height: 39px; z-index: 1; pointer-events: none;
+  background: var(--bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 39 39'%3E%3Cpath d='M-2 -2V36.45H0A7 7 0 0 1 11.27 30.9A14 14 0 0 0 30.9 11.27A7 7 0 0 1 36.45 0V-2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 39 39'%3E%3Cpath d='M-2 -2V36.45H0A7 7 0 0 1 11.27 30.9A14 14 0 0 0 30.9 11.27A7 7 0 0 1 36.45 0V-2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+/* Text wraps around the badge: a float the size of the corner piece. Inside
+   .body (when it opens the bubble) it also counts toward the bubble's
+   shrink-to-fit width; otherwise it sits on .content and min-width keeps a
+   short message beside it. */
+.msg.has-reacts:not(.media):not(.gif):not(.big-emoji) .content > .body:first-child::before,
+.msg.has-reacts:not(.media):not(.gif):not(.big-emoji):not(:has(.content > .body:first-child)) .content::before {
+  content: ''; float: left; width: 26px; height: 28px;
+}
+.msg.has-reacts:not(.media):not(.gif):not(.big-emoji):not(:has(.content > .body:first-child)) { min-width: 112px; }
 
 /* instagram card */
 .ig-card { display: block; width: min(300px, 64vw); text-decoration: none; color: inherit; border-radius: 16px; overflow: hidden; background: rgba(0,0,0,.18); }
@@ -981,7 +1011,6 @@ img.emo { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0
 .msg .body.big { line-height: 1; }
 .msg .body.big img.emo { width: 64px; height: 64px; vertical-align: middle; margin: 0 1px; }
 .react-bar button img.emo { width: 32px; height: 32px; vertical-align: middle; }
-.reacts img.emo { width: 18px; height: 18px; vertical-align: -4px; }
 .igm-reacts button img.emo { width: 30px; height: 30px; vertical-align: middle; }
 .act-summary .stack img.emo { width: 18px; height: 18px; }
 .react-bar .more-btn, .igm-reacts .more-btn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--surface-2); flex: none; }
